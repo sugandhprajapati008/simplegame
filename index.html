@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zero Cross Game</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #0f172a;
+        color: #fff;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    .game-container {
+        text-align: center;
+        background: #020617;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.6);
+    }
+
+    h1 {
+        margin-bottom: 10px;
+    }
+
+    .status {
+        margin: 10px 0;
+        font-size: 18px;
+    }
+
+    .board {
+        display: grid;
+        grid-template-columns: repeat(3, 100px);
+        grid-gap: 8px;
+        margin: 20px 0;
+    }
+
+    .cell {
+        width: 100px;
+        height: 100px;
+        background: #1e293b;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 40px;
+        cursor: pointer;
+        border-radius: 10px;
+        transition: background 0.3s;
+    }
+
+    .cell:hover {
+        background: #334155;
+    }
+
+    button {
+        padding: 10px 20px;
+        background: #22c55e;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+    button:hover {
+        background: #16a34a;
+    }
+
+    @media (max-width: 400px) {
+        .board {
+            grid-template-columns: repeat(3, 80px);
+        }
+        .cell {
+            width: 80px;
+            height: 80px;
+            font-size: 32px;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="game-container">
+    <h1>Zero Cross Game</h1>
+    <div class="status" id="status">Player X Turn</div>
+
+    <div class="board" id="board">
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+    </div>
+
+    <button onclick="restartGame()">Restart Game</button>
+</div>
+
+<script>
+    const cells = document.querySelectorAll(".cell");
+    const statusText = document.getElementById("status");
+
+    let currentPlayer = "X";
+    let gameActive = true;
+
+    const winPatterns = [
+        [0,1,2], [3,4,5], [6,7,8],
+        [0,3,6], [1,4,7], [2,5,8],
+        [0,4,8], [2,4,6]
+    ];
+
+    cells.forEach((cell, index) => {
+        cell.addEventListener("click", () => handleClick(cell, index));
+    });
+
+    function handleClick(cell, index) {
+        if (cell.textContent !== "" || !gameActive) return;
+
+        cell.textContent = currentPlayer;
+        checkWinner();
+
+        if (gameActive) {
+            currentPlayer = currentPlayer === "X" ? "O" : "X";
+            statusText.textContent = `Player ${currentPlayer} Turn`;
+        }
+    }
+
+    function checkWinner() {
+        for (let pattern of winPatterns) {
+            const [a, b, c] = pattern;
+            if (
+                cells[a].textContent &&
+                cells[a].textContent === cells[b].textContent &&
+                cells[a].textContent === cells[c].textContent
+            ) {
+                statusText.textContent = `🎉 Player ${cells[a].textContent} Wins!`;
+                gameActive = false;
+                return;
+            }
+        }
+
+        let draw = true;
+        cells.forEach(cell => {
+            if (cell.textContent === "") draw = false;
+        });
+
+        if (draw) {
+            statusText.textContent = "😐 Game Draw!";
+            gameActive = false;
+        }
+    }
+
+    function restartGame() {
+        currentPlayer = "X";
+        gameActive = true;
+        statusText.textContent = "Player X Turn";
+        cells.forEach(cell => cell.textContent = "");
+    }
+</script>
+
+</body>
+</html>
